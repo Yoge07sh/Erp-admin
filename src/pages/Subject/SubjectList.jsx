@@ -90,9 +90,8 @@ function SubjectList() {
   // Get placeholder based on selected filter
   const getSearchPlaceholder = () => {
     const placeholders = {
-      subjectFullName: "Subject Name",
       subjectCode: "Subject Code",
-      subjectNickName: "Subject Short Name",
+      subjectFullName: "Subject Name",
       subjectCategory: "Subject Category",
       subjectType: "Subject Type",
     };
@@ -118,7 +117,7 @@ function SubjectList() {
         >
           <option value="subjectFullName">Subject Name</option>
           <option value="subjectCode">Subject Code</option>
-          <option value="subjectNickName">Subject Short Name</option>
+          <option value="subjectFullName">Subject Name</option>
           <option value="subjectCategory">Subject Category</option>
           <option value="subjectType">Subject Type</option>
         </Form.Select>
@@ -152,7 +151,7 @@ function SubjectList() {
           <thead>
             <tr>
               <th>Subject Code</th>
-              <th>Subject Short Name</th>
+              <th>Subject Name</th>
               <th>Subject Category</th>
               <th>Subject Type</th>
               <th>Credit Score</th>
@@ -165,7 +164,7 @@ function SubjectList() {
               subjects.map((subject) => (
                 <tr key={subject._id}>
                   <td>{subject.subjectCode}</td>
-                  <td>{subject.subjectNickName}</td>
+                  <td>{subject.subjectFullName}</td>
                   <td>{subject.subjectCategory}</td>
                   <td>{subject.subjectType}</td>
                   <td>{subject.creditScore}</td>

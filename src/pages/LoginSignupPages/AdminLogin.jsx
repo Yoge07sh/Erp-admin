@@ -57,7 +57,7 @@ function AdminLogin() {
         setShowSuccessModal(true);
 
         setTimeout(() => {
-          window.location.href = "/admin/dashboard";
+          window.location.href = "/dashboard";
         }, 1500);
       } else {
         setErrorMsg(res.data.message || "Invalid credentials");

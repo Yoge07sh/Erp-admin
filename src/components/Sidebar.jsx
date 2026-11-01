@@ -4,7 +4,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { FaUserGraduate } from "react-icons/fa";
+import { FaUserGraduate, FaBriefcase } from "react-icons/fa";
 
 // ================= SIDEBAR =================
 function Sidebar({ isOpen, onClose }) {
@@ -54,7 +54,7 @@ function Sidebar({ isOpen, onClose }) {
   const isAdmin = userRole === "admin";
   const isFaculty = userRole === "faculty";
   const isStudent = userRole === "student";
-
+  const isPlacementCoordinator = userRole === "placementCoordinator";
   return (
     <>
       <div
@@ -146,6 +146,15 @@ function Sidebar({ isOpen, onClose }) {
 
                 <ListGroup.Item
                   as={NavLink}
+                  to="/add-placementcoordinator"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                >
+                  <FaBriefcase />
+                  <span>Placements</span>
+                </ListGroup.Item>
+
+                <ListGroup.Item
+                  as={NavLink}
                   to="/timeslots"
                   className="sidebar-menu-item d-flex align-items-center gap-2"
                 >
@@ -191,6 +200,21 @@ function Sidebar({ isOpen, onClose }) {
                 >
                   <i className="bi bi-clipboard-check"></i>
                   <span>AttendanceRecord</span>
+                </ListGroup.Item>
+              </>
+            )}
+
+            {/* ================= PlacementCoordinator ================= */}
+
+            {isPlacementCoordinator && (
+              <>
+                <ListGroup.Item
+                  as={NavLink}
+                  to="/add-placementinfo"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                >
+                  <i className="bi bi-clipboard-check"></i>
+                  <span>Manage Placements</span>
                 </ListGroup.Item>
               </>
             )}

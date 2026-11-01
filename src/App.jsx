@@ -63,6 +63,10 @@ import AttendanceRegisterForm from "./pages/Attendance/AttendanceREgisterform";
 import TotalAttendanceRegister from "./pages/Attendance/TotalAttendanceRegister";
 import TotalAttendanceForm from "./pages/Attendance/TotalAttendanceForm";
 
+//placement
+import AddPlacementCoordinator from "./pages/placements/AddPlacementCoordinator";
+import AddPlacementInformation from "./pages/placements/AddPlacmentInformation";
+
 function AppContent() {
   const location = useLocation();
 
@@ -80,7 +84,7 @@ function AppContent() {
     <AdminLayout>
       <Routes>
         {/* Dashboard */}
-        <Route path="/admin/dashboard" element={<WelcomePage />} />
+        <Route path="/dashboard" element={<WelcomePage />} />
 
         {/* Welcome */}
         <Route path="/welcome" element={<WelcomePage />} />
@@ -187,6 +191,14 @@ function AppContent() {
         <Route
           path="/total-attendance"
           element={<TotalAttendanceForm />}
+        ></Route>
+        <Route
+          path="/add-placementcoordinator"
+          element={<AddPlacementCoordinator />}
+        ></Route>
+        <Route
+          path="/add-placementinfo"
+          element={<AddPlacementInformation />}
         ></Route>
       </Routes>
     </AdminLayout>
