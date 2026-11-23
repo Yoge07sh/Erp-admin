@@ -1,16 +1,26 @@
 import { useState, useEffect } from "react";
 import { Button, Col, Container, Form, Row, Modal } from "react-bootstrap";
+
 import "bootstrap/dist/css/bootstrap.min.css";
-const apiUrl = import.meta.env.VITE_API_URL;
 import axios from "axios";
+
+const apiUrl = import.meta.env.VITE_API_URL;
+
 function AddPlacementInformation() {
   const token = localStorage.getItem("token");
-  const [branch, setBranch] = useState([]);
 
-  const [formData, setFormData] = useState({
+  const [branch, setBranch] = useState([]);
+  const [jobDescription, setJobDescription] = useState(null);
+  const [show, setShow] = useState(false);
+
+  const initialFormData = {
     session: "",
     companyName: "",
-    address: "",
+    addressLine1: "",
+    addressLine2: "",
+    City: "",
+    State: "",
+    Pincode: "",
     hrName: "",
     hrEmail: "",
     noOfRequirement: "",
@@ -21,30 +31,35 @@ function AddPlacementInformation() {
     branch: "",
     lastDateToApply: "",
     driveDate: "",
-  });
+  };
 
-  const [jobDescription, setJobDescription] = useState(null);
-  const [show, setShow] = useState(false);
+  const [formData, setFormData] = useState(initialFormData);
 
   const handleClose = () => {
     setShow(false);
   };
 
+  // Fetch branches
   useEffect(() => {
-    axios({
-      url: apiUrl + "/branches",
-      method: "get",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => {
-        setBranch(res.data.data);
-      })
-      .catch((err) => {
-        alert(err);
-      });
+    const fetchBranches = async () => {
+      try {
+        const res = await axios.get(`${apiUrl}/branches`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        setBranch(res.data.data || []);
+      } catch (err) {
+        console.log(err);
+        alert("Unable to fetch branches");
+      }
+    };
+
+    fetchBranches();
   }, []);
+
+  // Handle form changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -54,51 +69,47 @@ function AddPlacementInformation() {
     }));
   };
 
+  // Handle file upload
   const handleFileChange = (e) => {
-    setJobDescription(e.target.files[0]);
+    setJobDescription(e.target.files[0] || null);
   };
 
+  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!jobDescription) {
+      alert("Please upload Job Description");
+      return;
+    }
+
+    if (new Date(formData.lastDateToApply) > new Date(formData.driveDate)) {
+      alert("Last date to apply cannot be after drive date");
+      return;
+    }
 
     try {
       const data = new FormData();
 
-      // Add all normal form fields
       Object.keys(formData).forEach((key) => {
         data.append(key, formData[key]);
       });
 
-      // Add Job Description file
-      if (jobDescription) {
-        data.append("jobDescription", jobDescription);
-      }
+      data.append("jobDescription", jobDescription);
 
-      const response = await axios.post(apiUrl + "/add-placement", data, {
+      const response = await axios.post(`${apiUrl}/add-placement`, data, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
       if (response.data.success) {
-        // Clear the form
-        setFormData({
-          session: "",
-          companyName: "",
-          address: "",
-          hrName: "",
-          hrEmail: "",
-          noOfRequirement: "",
-          jobRole: "",
-          eligibility: "",
-          jobType: "",
-          package: "",
-          branch: "",
-          lastDateToApply: "",
-          driveDate: "",
-        });
-
+        setFormData(initialFormData);
         setJobDescription(null);
+
+        // Reset file input
+        document.getElementById("jobDescription").value = "";
+
         setShow(true);
       }
     } catch (err) {
@@ -145,17 +156,74 @@ function AddPlacementInformation() {
           </Col>
         </Row>
 
+        {/* Company Address */}
+        <h5 className="mb-3 mt-4">Company Address</h5>
+
         <Row className="mb-3">
-          <Col md={12}>
+          <Col md={6}>
             <Form.Group>
-              <Form.Label>Company Address</Form.Label>
+              <Form.Label>Address Line 1</Form.Label>
               <Form.Control
                 type="text"
-                name="address"
-                value={formData.address}
+                name="addressLine1"
+                value={formData.addressLine1}
                 onChange={handleChange}
-                placeholder="Enter company address"
-                required
+                placeholder="Enter address line 1"
+              />
+            </Form.Group>
+          </Col>
+
+          <Col md={6}>
+            <Form.Group>
+              <Form.Label>Address Line 2</Form.Label>
+              <Form.Control
+                type="text"
+                name="addressLine2"
+                value={formData.addressLine2}
+                onChange={handleChange}
+                placeholder="Enter address line 2"
+              />
+            </Form.Group>
+          </Col>
+        </Row>
+
+        <Row className="mb-3">
+          <Col md={4}>
+            <Form.Group>
+              <Form.Label>City</Form.Label>
+              <Form.Control
+                type="text"
+                name="City"
+                value={formData.City}
+                onChange={handleChange}
+                placeholder="Enter city"
+              />
+            </Form.Group>
+          </Col>
+
+          <Col md={4}>
+            <Form.Group>
+              <Form.Label>State</Form.Label>
+              <Form.Control
+                type="text"
+                name="State"
+                value={formData.State}
+                onChange={handleChange}
+                placeholder="Enter state"
+              />
+            </Form.Group>
+          </Col>
+
+          <Col md={4}>
+            <Form.Group>
+              <Form.Label>Pincode</Form.Label>
+              <Form.Control
+                type="text"
+                name="Pincode"
+                value={formData.Pincode}
+                onChange={handleChange}
+                placeholder="Enter pincode"
+                maxLength={6}
               />
             </Form.Group>
           </Col>
@@ -245,7 +313,6 @@ function AddPlacementInformation() {
           <Col md={4}>
             <Form.Group>
               <Form.Label>Branch</Form.Label>
-
               <Form.Select
                 name="branch"
                 value={formData.branch}
@@ -262,6 +329,7 @@ function AddPlacementInformation() {
               </Form.Select>
             </Form.Group>
           </Col>
+
           <Col md={4}>
             <Form.Group>
               <Form.Label>Package</Form.Label>
@@ -291,7 +359,7 @@ function AddPlacementInformation() {
           </Col>
         </Row>
 
-        {/* Dates */}
+        {/* Drive Schedule */}
         <h5 className="mb-3 mt-4">Drive Schedule</h5>
 
         <Row className="mb-3">
@@ -316,6 +384,7 @@ function AddPlacementInformation() {
                 name="driveDate"
                 value={formData.driveDate}
                 onChange={handleChange}
+                min={formData.lastDateToApply || undefined}
                 required
               />
             </Form.Group>
@@ -328,11 +397,13 @@ function AddPlacementInformation() {
         <Form.Group className="mb-4">
           <Form.Label>Upload Job Description</Form.Label>
           <Form.Control
+            id="jobDescription"
             type="file"
             accept=".pdf,.doc,.docx"
             onChange={handleFileChange}
             required
           />
+
           <Form.Text className="text-muted">
             Upload the Job Description document.
           </Form.Text>
@@ -344,11 +415,15 @@ function AddPlacementInformation() {
           </Button>
         </div>
       </Form>
-      <Modal show={show} onHide={handleClose}>
+
+      {/* Success Modal */}
+      <Modal show={show} onHide={handleClose} centered>
         <Modal.Header closeButton>
           <Modal.Title>Success</Modal.Title>
         </Modal.Header>
-        <Modal.Body>Coordinator Added successfully👍</Modal.Body>
+
+        <Modal.Body>Placement Drive Added Successfully 👍</Modal.Body>
+
         <Modal.Footer>
           <Button variant="danger" onClick={handleClose}>
             Close

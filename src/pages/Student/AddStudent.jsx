@@ -105,12 +105,12 @@ function AddStudent() {
   let [course, setCourse] = useState("");
   let [branch, setBranch] = useState("");
   let [section, setSection] = useState("");
-
   let [admissionYear, setAdmissionYear] = useState(0);
   let [currentSession, setCurrentSession] = useState("");
   let [year, setYear] = useState(""); // dropdown
   let [semester, setSemester] = useState(""); // dropdown
-  let [group, setGroup] = useState(""); // dropdown
+  let [category, setCategory] = useState("");
+
   let [file, setFile] = useState("");
   let [localAddressLine1, setLocalAddressLine1] = useState("");
   let [localAddressLine2, setLocalAddressLine2] = useState("");
@@ -202,7 +202,7 @@ function AddStudent() {
     formData.append("currentSession", currentSession);
     formData.append("year", year);
     formData.append("semester", semester);
-    formData.append("group", group);
+    formData.append("category", category);
     if (file) {
       formData.append("file", file);
     }
@@ -256,7 +256,7 @@ function AddStudent() {
           setCurrentSession("");
           setYear("");
           setSemester("");
-          setGroup("");
+          setCategory("");
           setFile("");
           setLocalAddressLine1("");
           setLocalAddressLine2("");
@@ -597,18 +597,17 @@ function AddStudent() {
 
           <Col md={4}>
             <Form.Group className="mb-3">
-              <Form.Label>Group :-</Form.Label>
+              <Form.Label>Category :-</Form.Label>
               <Form.Select
-                value={group}
-                onChange={(e) => setGroup(e.target.value)}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="">Select</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="All">All</option>
+                <option value="general">General</option>
+                <option value="sc">SC</option>
+                <option value="st">ST</option>
+                <option value="obc">OBC</option>
+                <option value="ews">EWS</option>
               </Form.Select>
             </Form.Group>
           </Col>
@@ -899,6 +898,15 @@ function AddStudent() {
                 <Form.Text className="text-muted">
                   Make sure Excel column names match student schema fields.
                 </Form.Text>
+                <div className="mt-2">
+                  <a
+                    href="/student_sample.csv"
+                    download="student_sample.csv"
+                    className="btn btn-outline-secondary btn-sm"
+                  >
+                    ⬇ Download sample CSV
+                  </a>
+                </div>
               </Card.Body>
             </Card>
           </Modal.Body>

@@ -528,20 +528,19 @@ function StudentEdit() {
 
             <Col md={4}>
               <Form.Group className="mb-3">
-                <Form.Label>Group :-</Form.Label>
+                <Form.Label>Category :-</Form.Label>
 
                 <Form.Select
-                  value={student.group || ""}
+                  value={student.category || ""}
                   onChange={handleChange}
-                  name="group"
+                  name="category"
                 >
                   <option value="">Select</option>
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                  <option value="All">All</option>
+                  <option value="general">General</option>
+                  <option value="sc">SC</option>
+                  <option value="st">ST</option>
+                  <option value="obc">OBC</option>
+                  <option value="ews">EWS</option>
                 </Form.Select>
               </Form.Group>
             </Col>

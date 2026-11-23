@@ -1,71 +1,127 @@
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
+import { lazy, Suspense } from "react";
+
 import AdminLayout from "./components/AdminLayout";
 
-import WelcomePage from "./pages/WelcomePage/WelcomePage";
+// Lazy-loaded pages
+
+// Welcome
+const WelcomePage = lazy(() => import("./pages/WelcomePage/WelcomePage"));
 
 // Branch
-import AddBranch from "./pages/Branch/AddBranch";
-import BranchList from "./pages/Branch/BranchList";
-import BranchEdit from "./pages/Branch/BranchEdit";
+const AddBranch = lazy(() => import("./pages/Branch/AddBranch"));
+const BranchList = lazy(() => import("./pages/Branch/BranchList"));
+const BranchEdit = lazy(() => import("./pages/Branch/BranchEdit"));
 
 // Course
-import AddCourse from "./pages/Course/AddCourse";
-import CourseList from "./pages/Course/CourseList";
-import CourseEdit from "./pages/Course/CourseEdit";
+const AddCourse = lazy(() => import("./pages/Course/AddCourse"));
+const CourseList = lazy(() => import("./pages/Course/CourseList"));
+const CourseEdit = lazy(() => import("./pages/Course/CourseEdit"));
 
 // Subject
-import AddSubject from "./pages/Subject/AddSubject";
-import SubjectList from "./pages/Subject/SubjectList";
-import SubjectEdit from "./pages/Subject/SubjectEdit";
+const AddSubject = lazy(() => import("./pages/Subject/AddSubject"));
+const SubjectList = lazy(() => import("./pages/Subject/SubjectList"));
+const SubjectEdit = lazy(() => import("./pages/Subject/SubjectEdit"));
 
 // Subject Mapping
-import AddSubjectMapping from "./pages/SubjectMapping/AddSubjectMapping";
-import SubjectMappingList from "./pages/SubjectMapping/SubjectMappingList";
-import EditSubjectMapping from "./pages/SubjectMapping/EditSubjectMapping";
+const AddSubjectMapping = lazy(
+  () => import("./pages/SubjectMapping/AddSubjectMapping"),
+);
+const SubjectMappingList = lazy(
+  () => import("./pages/SubjectMapping/SubjectMappingList"),
+);
+const EditSubjectMapping = lazy(
+  () => import("./pages/SubjectMapping/EditSubjectMapping"),
+);
 
 // Faculty
-import AddFaculty from "./pages/Faculty/AddFaculty";
-import FacultyList from "./pages/Faculty/FacultyList";
-import FacultyEdit from "./pages/Faculty/FacultyEdit";
-import FacultyProfile from "./pages/Faculty/FacultyProfile";
+const AddFaculty = lazy(() => import("./pages/Faculty/AddFaculty"));
+const FacultyList = lazy(() => import("./pages/Faculty/FacultyList"));
+const FacultyEdit = lazy(() => import("./pages/Faculty/FacultyEdit"));
+const FacultyProfile = lazy(() => import("./pages/Faculty/FacultyProfile"));
 
 // Login
-import AdminLogin from "./pages/LoginSignupPages/AdminLogin";
+const AdminLogin = lazy(() => import("./pages/LoginSignupPages/AdminLogin"));
 
 // Faculty Mapping
-import FacultyMappingList from "./pages/FacultyMapping/FacultyMappingList";
-import AddFacultyMapping from "./pages/FacultyMapping/AddFacultyMapping";
-import EditFacultyMapping from "./pages/FacultyMapping/EditFacultyMapping";
+const FacultyMappingList = lazy(
+  () => import("./pages/FacultyMapping/FacultyMappingList"),
+);
+const AddFacultyMapping = lazy(
+  () => import("./pages/FacultyMapping/AddFacultyMapping"),
+);
+const EditFacultyMapping = lazy(
+  () => import("./pages/FacultyMapping/EditFacultyMapping"),
+);
 
 // Student
-import AddStudent from "./pages/Student/AddStudent";
-import StudentList from "./pages/Student/StudentList";
-import StudentEdit from "./pages/Student/StudentEdit";
-import StudentProfile from "./pages/Student/StudentProfile";
+const AddStudent = lazy(() => import("./pages/Student/AddStudent"));
+const StudentList = lazy(() => import("./pages/Student/StudentList"));
+const StudentEdit = lazy(() => import("./pages/Student/StudentEdit"));
+const StudentProfile = lazy(() => import("./pages/Student/StudentProfile"));
 
 // TimeSlots
-import TimeSlotList from "./pages/TimeSlots/TimeSlotsList";
-import AddTimeSlot from "./pages/TimeSlots/AddTimeSlot";
-import EditTimeSlot from "./pages/TimeSlots/EditTimeSot";
+const TimeSlotList = lazy(() => import("./pages/TimeSlots/TimeSlotsList"));
+const AddTimeSlot = lazy(() => import("./pages/TimeSlots/AddTimeSlot"));
+const EditTimeSlot = lazy(() => import("./pages/TimeSlots/EditTimeSot"));
 
 // Attendance
-import GetStudentForm from "./pages/Attendance/GetStudentForm";
-import StudentsAttendance from "./pages/Attendance/StudentsAttendance";
-import ViewAttendance from "./pages/Attendance/ViewAttendance";
-import EditAttendance from "./pages/Attendance/EditAttendance";
-import AttendanceRegister from "./pages/Attendance/AttendanceRegister";
-import Eregister from "./pages/Attendance/Eregister";
-import AttendanceSummary from "./pages/Attendance/AttendanceSummary";
-import MyAttendance from "./pages/Attendance/MyAttendance";
-import AttendanceRegisterView from "./pages/Attendance/AttendanceRegisterView";
-import AttendanceRegisterForm from "./pages/Attendance/AttendanceREgisterform";
-import TotalAttendanceRegister from "./pages/Attendance/TotalAttendanceRegister";
-import TotalAttendanceForm from "./pages/Attendance/TotalAttendanceForm";
+const GetStudentForm = lazy(() => import("./pages/Attendance/GetStudentForm"));
+const StudentsAttendance = lazy(
+  () => import("./pages/Attendance/StudentsAttendance"),
+);
+const ViewAttendance = lazy(() => import("./pages/Attendance/ViewAttendance"));
+const EditAttendance = lazy(() => import("./pages/Attendance/EditAttendance"));
+const AttendanceRegister = lazy(
+  () => import("./pages/Attendance/AttendanceRegister"),
+);
+const Eregister = lazy(() => import("./pages/Attendance/Eregister"));
+const AttendanceSummary = lazy(
+  () => import("./pages/Attendance/AttendanceSummary"),
+);
+const MyAttendance = lazy(() => import("./pages/Attendance/MyAttendance"));
+const AttendanceRegisterView = lazy(
+  () => import("./pages/Attendance/AttendanceRegisterView"),
+);
+const AttendanceRegisterForm = lazy(
+  () => import("./pages/Attendance/AttendanceREgisterform"),
+);
+const TotalAttendanceRegister = lazy(
+  () => import("./pages/Attendance/TotalAttendanceRegister"),
+);
+const TotalAttendanceForm = lazy(
+  () => import("./pages/Attendance/TotalAttendanceForm"),
+);
 
-//placement
-import AddPlacementCoordinator from "./pages/placements/AddPlacementCoordinator";
-import AddPlacementInformation from "./pages/placements/AddPlacmentInformation";
+// Placement
+const AddPlacementCoordinator = lazy(
+  () => import("./pages/placements/AddPlacementCoordinator"),
+);
+const AddPlacementInformation = lazy(
+  () => import("./pages/placements/AddPlacmentInformation"),
+);
+const PlacementCoordinatorList = lazy(
+  () => import("./pages/placements/PlacementCoordinatorList"),
+);
+
+const CompanyListForPlacement = lazy(
+  () => import("./pages/placements/CompanyListForPlacement"),
+);
+
+// Loading component
+function PageLoader() {
+  return (
+    <div
+      className="d-flex justify-content-center align-items-center"
+      style={{ minHeight: "70vh" }}
+    >
+      <div className="spinner-border text-primary" role="status">
+        <span className="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  );
+}
 
 function AppContent() {
   const location = useLocation();
@@ -73,134 +129,118 @@ function AppContent() {
   // Login page should NOT use AdminLayout
   if (location.pathname === "/") {
     return (
-      <Routes>
-        <Route path="/" element={<AdminLogin />} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<AdminLogin />} />
+        </Routes>
+      </Suspense>
     );
   }
 
   // All other pages use AdminLayout
   return (
     <AdminLayout>
-      <Routes>
-        {/* Dashboard */}
-        <Route path="/dashboard" element={<WelcomePage />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Dashboard */}
+          <Route path="/dashboard" element={<WelcomePage />} />
 
-        {/* Welcome */}
-        <Route path="/welcome" element={<WelcomePage />} />
+          {/* Welcome */}
+          <Route path="/welcome" element={<WelcomePage />} />
 
-        {/* Courses */}
-        <Route path="/courses" element={<CourseList />} />
+          {/* Courses */}
+          <Route path="/courses" element={<CourseList />} />
+          <Route path="/add/course" element={<AddCourse />} />
+          <Route path="/edit/course/:id" element={<CourseEdit />} />
 
-        <Route path="/add/course" element={<AddCourse />} />
+          {/* Branches */}
+          <Route path="/branches" element={<BranchList />} />
+          <Route path="/add/branch" element={<AddBranch />} />
+          <Route path="/edit/branch/:id" element={<BranchEdit />} />
 
-        <Route path="/edit/course/:id" element={<CourseEdit />} />
+          {/* Subjects */}
+          <Route path="/subjects" element={<SubjectList />} />
+          <Route path="/add/subject" element={<AddSubject />} />
+          <Route path="/edit/subject/:id" element={<SubjectEdit />} />
 
-        {/* Branches */}
-        <Route path="/branches" element={<BranchList />} />
+          {/* Subject Mapping */}
+          <Route path="/subjectsmap" element={<SubjectMappingList />} />
+          <Route path="/add/subjectmapping" element={<AddSubjectMapping />} />
+          <Route
+            path="/edit/subjectMapping/:id"
+            element={<EditSubjectMapping />}
+          />
 
-        <Route path="/add/branch" element={<AddBranch />} />
+          {/* Faculty */}
+          <Route path="/faculties" element={<FacultyList />} />
+          <Route path="/add/faculty" element={<AddFaculty />} />
+          <Route path="/edit/faculty/:id" element={<FacultyEdit />} />
+          <Route path="/faculty/profile/:id" element={<FacultyProfile />} />
 
-        <Route path="/edit/branch/:id" element={<BranchEdit />} />
+          {/* Faculty Mapping */}
+          <Route path="/facultymapping" element={<FacultyMappingList />} />
+          <Route path="/add/facultymapping" element={<AddFacultyMapping />} />
+          <Route
+            path="/edit/facultymapping/:id"
+            element={<EditFacultyMapping />}
+          />
 
-        {/* Subjects */}
-        <Route path="/subjects" element={<SubjectList />} />
+          {/* Students */}
+          <Route path="/students" element={<StudentList />} />
+          <Route path="/add/student" element={<AddStudent />} />
+          <Route path="/edit/student/:id" element={<StudentEdit />} />
+          <Route path="/student/profile/:id" element={<StudentProfile />} />
 
-        <Route path="/add/subject" element={<AddSubject />} />
+          {/* TimeSlots */}
+          <Route path="/timeslots" element={<TimeSlotList />} />
+          <Route path="/add/timeslots" element={<AddTimeSlot />} />
+          <Route path="/edit/timeslot/:id" element={<EditTimeSlot />} />
 
-        <Route path="/edit/subject/:id" element={<SubjectEdit />} />
+          {/* Attendance */}
+          <Route path="/getstudents" element={<GetStudentForm />} />
+          <Route path="/studentsattendance" element={<StudentsAttendance />} />
+          <Route path="/viewattendance" element={<ViewAttendance />} />
+          <Route
+            path="/edit/attendance/:facultyMapId/:SingletimeSlot/:selectedDate"
+            element={<EditAttendance />}
+          />
+          <Route path="/register" element={<AttendanceRegister />} />
+          <Route path="/eregister" element={<Eregister />} />
+          <Route path="/attendancesummary" element={<AttendanceSummary />} />
+          <Route path="/student/attendance" element={<MyAttendance />} />
+          <Route
+            path="/attendance-register"
+            element={<AttendanceRegisterForm />}
+          />
+          <Route
+            path="/attendance-register/view"
+            element={<AttendanceRegisterView />}
+          />
+          <Route
+            path="/total-attendance-report"
+            element={<TotalAttendanceRegister />}
+          />
+          <Route path="/total-attendance" element={<TotalAttendanceForm />} />
 
-        {/* Subject Mapping */}
-        <Route path="/subjectsmap" element={<SubjectMappingList />} />
-
-        <Route path="/add/subjectmapping" element={<AddSubjectMapping />} />
-
-        <Route
-          path="/edit/subjectMapping/:id"
-          element={<EditSubjectMapping />}
-        />
-
-        {/* Faculty */}
-        <Route path="/faculties" element={<FacultyList />} />
-
-        <Route path="/add/faculty" element={<AddFaculty />} />
-
-        <Route path="/edit/faculty/:id" element={<FacultyEdit />} />
-
-        <Route path="/faculty/profile/:id" element={<FacultyProfile />} />
-
-        {/* Faculty Mapping */}
-        <Route path="/facultymapping" element={<FacultyMappingList />} />
-
-        <Route path="/add/facultymapping" element={<AddFacultyMapping />} />
-
-        <Route
-          path="/edit/facultymapping/:id"
-          element={<EditFacultyMapping />}
-        />
-
-        {/* Students */}
-        <Route path="/students" element={<StudentList />} />
-
-        <Route path="/add/student" element={<AddStudent />} />
-
-        <Route path="/edit/student/:id" element={<StudentEdit />} />
-
-        <Route path="/student/profile/:id" element={<StudentProfile />} />
-
-        {/* TimeSlots */}
-        <Route path="/timeslots" element={<TimeSlotList />} />
-
-        <Route path="/add/timeslots" element={<AddTimeSlot />} />
-
-        <Route path="/edit/timeslot/:id" element={<EditTimeSlot />} />
-
-        {/* Attendance */}
-        <Route path="/getstudents" element={<GetStudentForm />} />
-
-        <Route path="/studentsattendance" element={<StudentsAttendance />} />
-
-        <Route path="/viewattendance" element={<ViewAttendance />} />
-
-        <Route
-          path="/edit/attendance/:facultyMapId/:SingletimeSlot/:selectedDate"
-          element={<EditAttendance />}
-        />
-
-        <Route path="/register" element={<AttendanceRegister />} />
-
-        <Route path="/eregister" element={<Eregister />} />
-        <Route
-          path="/attendancesummary"
-          element={<AttendanceSummary />}
-        ></Route>
-        <Route path="/student/attendance" element={<MyAttendance />} />
-        <Route
-          path="/attendance-register"
-          element={<AttendanceRegisterForm />}
-        />
-
-        <Route
-          path="/attendance-register/view"
-          element={<AttendanceRegisterView />}
-        />
-        <Route
-          path="/total-attendance-report"
-          element={<TotalAttendanceRegister />}
-        />
-        <Route
-          path="/total-attendance"
-          element={<TotalAttendanceForm />}
-        ></Route>
-        <Route
-          path="/add-placementcoordinator"
-          element={<AddPlacementCoordinator />}
-        ></Route>
-        <Route
-          path="/add-placementinfo"
-          element={<AddPlacementInformation />}
-        ></Route>
-      </Routes>
+          {/* Placement */}
+          <Route
+            path="/add-placementcoordinator"
+            element={<AddPlacementCoordinator />}
+          />
+          <Route
+            path="/placmentcoordinatorlist"
+            element={<PlacementCoordinatorList />}
+          />
+          <Route
+            path="/add-placementinfo"
+            element={<AddPlacementInformation />}
+          />
+          <Route
+            path="/company-list"
+            element={<CompanyListForPlacement />}
+          ></Route>
+        </Routes>
+      </Suspense>
     </AdminLayout>
   );
 }

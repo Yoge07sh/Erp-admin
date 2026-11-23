@@ -1,0 +1,6 @@
+﻿rollNumber,firstName,lastName,fileNumber,gender,category,collegeEmailId,mobileNumber,emergencyMobNumber,fatherName,motherName,currentSession
+101,Rahul,Sharma,FN101,Male,general,test1@gmail.com,9876543210,9876500000,Rajesh Sharma,Sunita Sharma,2026-27
+102,Priya,Verma,FN102,Female,obc,test2@gmail.com,9876543211,9876500001,Amit Verma,Neha Verma,2026-27
+103,Amit,Kumar,FN103,Male,sc,test3@gmail.com,9876543212,9876500002,Ramesh Kumar,Sita Kumar,2026-27
+104,Neha,Singh,FN104,Female,ews,test4@gmail.com,9876543213,9876500003,Mohan Singh,Anita Singh,2026-27
+105,Arjun,Gupta,FN105,Male,st,test5@gmail.com,9876543214,9876500004,Suresh Gupta,Rekha Gupta,2026-27

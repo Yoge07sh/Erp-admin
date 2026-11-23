@@ -146,7 +146,7 @@ function Sidebar({ isOpen, onClose }) {
 
                 <ListGroup.Item
                   as={NavLink}
-                  to="/add-placementcoordinator"
+                  to="/placmentcoordinatorlist"
                   className="sidebar-menu-item d-flex align-items-center gap-2"
                 >
                   <FaBriefcase />
@@ -210,7 +210,7 @@ function Sidebar({ isOpen, onClose }) {
               <>
                 <ListGroup.Item
                   as={NavLink}
-                  to="/add-placementinfo"
+                  to="/company-list"
                   className="sidebar-menu-item d-flex align-items-center gap-2"
                 >
                   <i className="bi bi-clipboard-check"></i>
