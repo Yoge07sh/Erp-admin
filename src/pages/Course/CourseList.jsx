@@ -130,16 +130,14 @@ function CourseList() {
       </InputGroup>
 
       {/* Add Course Button */}
-      <button
-        className="btn btn-success ms-3 mt-2 float-end"
-        onClick={goToAddCoursePage}
-      >
-        Add Course +
-      </button>
-
+      <div className="d-flex justify-content-end mb-3">
+        <Button variant="success" onClick={goToAddCoursePage}>
+          Add Course +
+        </Button>
+      </div>
       {/* Course Table */}
       <div className="table-responsive">
-        <table className="table text-center table-hover mt-5">
+        <table className="table  table-hover text-center align-middle mb-3">
           <thead>
             <tr>
               <th>Course Code</th>

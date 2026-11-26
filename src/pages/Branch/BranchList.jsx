@@ -130,16 +130,16 @@ function BranchList() {
       </InputGroup>
 
       {/* Add Branch Button */}
-      <button
-        className="btn btn-success ms-3 mt-2 float-end"
-        onClick={goToAddBranchPage}
-      >
-        Add Branch +
-      </button>
+
+      <div className="d-flex justify-content-end mb-3">
+        <Button variant="success" onClick={goToAddBranchPage}>
+          Add Branch +
+        </Button>
+      </div>
 
       {/* Branch Table */}
       <div className="table-responsive">
-        <table className="table text-center table-hover mt-5">
+        <table className="table  table-hover text-center align-middle mb-3">
           <thead>
             <tr>
               <th>Branch Code</th>

@@ -139,7 +139,7 @@ function SubjectList() {
 
       {/* Add Subject Button */}
       <button
-        className="btn btn-success ms-3 mt-2 float-end"
+        className="d-flex justify-content-end mb-3"
         onClick={goToAddSubjectPage}
       >
         Add Subject +
@@ -147,7 +147,7 @@ function SubjectList() {
 
       {/* Subject Table */}
       <div className="table-responsive">
-        <table className="table text-center table-hover mt-5">
+        <table className="table  table-hover text-center align-middle mb-3">
           <thead>
             <tr>
               <th>Subject Code</th>
