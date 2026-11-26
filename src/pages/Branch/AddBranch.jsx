@@ -20,6 +20,7 @@ function AddBranch() {
 
   const handleClose = () => {
     setShow(false);
+    navigate("/branches");
   };
 
   let [courses, setCourses] = useState([]);

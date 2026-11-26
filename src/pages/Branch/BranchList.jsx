@@ -158,25 +158,25 @@ function BranchList() {
                   <td>{branch.branchFullName}</td>
                   <td>{branch.branchShortName}</td>
                   <td>{branch.branchIntake}</td>
-
                   <td>
-                    <Button
-                      variant="outline-primary"
-                      title="Edit Branch"
-                      onClick={() => goToEdit(branch._id)}
-                    >
-                      <FaEdit />
-                    </Button>
+                    <div className="d-flex justify-content-center align-items-center gap-2">
+                      <Button
+                        variant="outline-primary"
+                        title="Edit Branch"
+                        onClick={() => goToEdit(branch._id)}
+                      >
+                        <FaEdit />
+                      </Button>
 
-                    <Button
-                      variant="outline-danger"
-                      title="Delete Branch"
-                      className="ms-2"
-                      onClick={() => goToDelete(branch._id)}
-                    >
-                      <FaTrash />
-                    </Button>
-                  </td>
+                      <Button
+                        variant="outline-danger"
+                        title="Delete Branch"
+                        onClick={() => goToDelete(branch._id)}
+                      >
+                        <FaTrash />
+                      </Button>
+                    </div>
+                  </td>{" "}
                 </tr>
               ))
             ) : (
