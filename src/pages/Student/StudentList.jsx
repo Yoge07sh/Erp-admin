@@ -57,7 +57,59 @@ const emptyFilters = {
   semester: "",
   section: "",
   currentSession: "",
+  gender: "",
+  category: "",
 };
+
+const exportFields = {
+  "Personal Details": {
+    firstName: "First Name",
+    lastName: "Last Name",
+    dob: "Date of Birth",
+    gender: "Gender",
+    category: "Category",
+    fatherName: "Father's Name",
+    motherName: "Mother's Name",
+  },
+
+  "Contact Details": {
+    personalEmailId: "Personal Email",
+    collegeEmailId: "College Email",
+    mobileNumber: "Mobile Number",
+    emergencyMobNumber: "Emergency Number",
+  },
+
+  "Academic Details": {
+    enrollmentNumber: "Enrollment Number",
+    fileNumber: "File Number",
+    rollNumber: "Roll Number",
+    "course.courseShortName": "Course",
+    "branch.branchShortName": "Branch",
+    section: "Section",
+    admissionYear: "Admission Year",
+    currentSession: "Current Session",
+    year: "Year",
+    semester: "Semester",
+    status: "Status",
+  },
+
+  "Address Details": {
+    localAddressLine1: "Local Address Line 1",
+    localAddressLine2: "Local Address Line 2",
+    localCity: "Local City",
+    localState: "Local State",
+    localPincode: "Local Pincode",
+    permanentAddressLine1: "Permanent Address Line 1",
+    permanentAddressLine2: "Permanent Address Line 2",
+    permanentcity: "Permanent City",
+    permanentState: "Permanent State",
+    permanentPincode: "Permanent Pincode",
+  },
+};
+
+const allExportFields = Object.values(exportFields).flatMap((category) =>
+  Object.keys(category),
+);
 
 function StudentList() {
   const navigate = useNavigate();
@@ -86,10 +138,39 @@ function StudentList() {
 
   // Loading state
   const [loading, setLoading] = useState(false);
-
+  const [exporting, setExporting] = useState(false);
+  const [rollSearch, setRollSearch] = useState("");
   const limit = 20;
 
   const token = localStorage.getItem("token");
+
+  const [showExportModal, setShowExportModal] = useState(false);
+
+  const [selectedFields, setSelectedFields] = useState([
+    "rollNumber",
+    "firstName",
+    "lastName",
+    "currentSession",
+    "year",
+    "semester",
+    "section",
+  ]);
+
+  const handleExportFieldChange = (field) => {
+    setSelectedFields((prev) =>
+      prev.includes(field)
+        ? prev.filter((item) => item !== field)
+        : [...prev, field],
+    );
+  };
+
+  const handleSelectAllFields = () => {
+    setSelectedFields(allExportFields);
+  };
+
+  const handleClearAllFields = () => {
+    setSelectedFields([]);
+  };
 
   // Fetch courses for the filter dropdown
   useEffect(() => {
@@ -174,7 +255,9 @@ function StudentList() {
         Object.entries(appliedFilters).forEach(([key, value]) => {
           if (value !== "") params[key] = value;
         });
-
+        if (rollSearch.trim()) {
+          params.rollNumber = rollSearch.trim();
+        }
         const result = await axios.get(`${apiUrl}/students`, { params });
 
         if (isMounted && result.data.success) {
@@ -208,7 +291,7 @@ function StudentList() {
     return () => {
       isMounted = false;
     };
-  }, [appliedFilters, currentPage, isDelete]);
+  }, [appliedFilters, currentPage, isDelete, rollSearch]);
 
   // Handle any filter field change
   const handleFilterChange = (e) => {
@@ -238,6 +321,64 @@ function StudentList() {
     setCurrentPage(1);
   };
 
+  // Export ALL students matching the applied filters (no page/limit sent)
+  const handleExportCsv = () => {
+    setShowExportModal(true);
+  };
+
+  const downloadSelectedCsv = async () => {
+    if (selectedFields.length === 0) {
+      alert("Please select at least one field.");
+      return;
+    }
+
+    try {
+      setExporting(true);
+
+      const params = {};
+
+      // Preserve existing applied filters
+      Object.entries(appliedFilters).forEach(([key, value]) => {
+        if (value !== "") {
+          params[key] = value;
+        }
+      });
+
+      // Send selected columns
+      params.fields = selectedFields.join(",");
+
+      const response = await axios.get(`${apiUrl}/students/export`, {
+        params,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        responseType: "blob",
+      });
+
+      const blob = new Blob([response.data], {
+        type: "text/csv;charset=utf-8;",
+      });
+
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `students_${new Date().toISOString().slice(0, 10)}.csv`;
+
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      setShowExportModal(false);
+    } catch (error) {
+      console.error("Export error:", error);
+      alert("Failed to export students.");
+    } finally {
+      setExporting(false);
+    }
+  };
   // Close success modal and refresh students
   const handleClose = () => {
     setShow(false);
@@ -296,7 +437,37 @@ function StudentList() {
       <h3 className="text-center mb-4 py-2 fw-bold text-danger">
         LIST OF STUDENTS
       </h3>
+      {/* Search by Roll Number */}
+      {/* Search by Roll Number */}
+      <Form className="mb-3" onSubmit={(e) => e.preventDefault()}>
+        <Row>
+          <Col md={6} lg={4}>
+            <div className="d-flex align-items-center gap-2">
+              <Form.Control
+                type="text"
+                placeholder="Search by Roll Number..."
+                value={rollSearch}
+                onChange={(e) => {
+                  setRollSearch(e.target.value);
+                  setCurrentPage(1);
+                }}
+              />
 
+              <Button
+                variant="outline-danger"
+                type="button"
+                onClick={() => {
+                  setRollSearch("");
+                  setCurrentPage(1);
+                }}
+              >
+                <i className=""></i>
+                Clear
+              </Button>
+            </div>
+          </Col>
+        </Row>
+      </Form>
       {/* Filter Form */}
       <Form onSubmit={handleApplyFilters} className="border rounded p-3 mb-3">
         {filterError && (
@@ -416,6 +587,40 @@ function StudentList() {
               </Form.Select>
             </Form.Group>
           </Col>
+          <Col md={4} lg={3}>
+            <Form.Group controlId="filterGender">
+              <Form.Label>Gender</Form.Label>
+
+              <Form.Select
+                name="gender"
+                value={formFilters.gender}
+                onChange={handleFilterChange}
+              >
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
+          <Col md={4} lg={3}>
+            <Form.Group controlId="filterCategory">
+              <Form.Label>Category</Form.Label>
+
+              <Form.Select
+                name="category"
+                value={formFilters.category}
+                onChange={handleFilterChange}
+              >
+                <option value="">All Categories</option>
+                <option value="general">General</option>
+                <option value="obc">OBC</option>
+                <option value="sc">SC</option>
+                <option value="st">ST</option>
+                <option value="ews">EWS</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
         </Row>
 
         <div className="d-flex justify-content-end gap-2 mt-3">
@@ -430,12 +635,21 @@ function StudentList() {
       </Form>
 
       {/* Add Student Button */}
-      <div className="d-flex justify-content-end mb-3">
+      {/* Action Buttons */}
+      <div className="d-flex justify-content-end gap-2 mb-3">
+        <Button
+          variant="outline-primary"
+          onClick={handleExportCsv}
+          disabled={exporting || totalRecords === 0}
+        >
+          <i className="bi bi-download me-1"></i>
+          {exporting ? "Exporting..." : "Export to CSV"}
+        </Button>
+
         <Button variant="success" onClick={goToAddStudentPage}>
           Add Student +
         </Button>
       </div>
-
       {/* Total Students */}
       <div className="text-muted mb-2">Total Students: {totalRecords}</div>
 
@@ -529,6 +743,99 @@ function StudentList() {
           onPageChange={setCurrentPage}
         />
       )}
+
+      <Modal
+        show={showExportModal}
+        onHide={() => setShowExportModal(false)}
+        size="lg"
+        centered
+        scrollable
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            <i className="bi bi-file-earmark-spreadsheet me-2 text-success"></i>
+            Export Student Details
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="text-muted small">
+              Select the fields you want in your CSV file.
+            </div>
+
+            <div className="d-flex gap-2">
+              <Button
+                size="sm"
+                variant="outline-primary"
+                onClick={handleSelectAllFields}
+              >
+                Select All
+              </Button>
+
+              <Button
+                size="sm"
+                variant="outline-secondary"
+                onClick={handleClearAllFields}
+              >
+                Clear All
+              </Button>
+            </div>
+          </div>
+
+          {Object.entries(exportFields).map(([category, fields]) => (
+            <div key={category} className="border rounded p-3 mb-3">
+              <h6 className="fw-bold text-primary mb-3">{category}</h6>
+
+              <Row>
+                {Object.entries(fields).map(([key, label]) => (
+                  <Col md={6} key={key} className="mb-2">
+                    <Form.Check
+                      type="checkbox"
+                      id={`export-${key}`}
+                      label={label}
+                      checked={selectedFields.includes(key)}
+                      onChange={() => handleExportFieldChange(key)}
+                    />
+                  </Col>
+                ))}
+              </Row>
+            </div>
+          ))}
+
+          <div className="text-muted small">
+            Selected fields: {selectedFields.length} / {allExportFields.length}
+          </div>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={() => setShowExportModal(false)}
+            disabled={exporting}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="success"
+            onClick={downloadSelectedCsv}
+            disabled={selectedFields.length === 0 || exporting}
+          >
+            {exporting ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2"></span>
+                Exporting...
+              </>
+            ) : (
+              <>
+                <i className="bi bi-download me-2"></i>
+                Download CSV
+              </>
+            )}
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       {/* Delete Success Modal */}
       <Modal show={show} onHide={handleClose} centered>

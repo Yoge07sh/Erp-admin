@@ -190,6 +190,7 @@ function AppContent() {
           <Route path="/add/student" element={<AddStudent />} />
           <Route path="/edit/student/:id" element={<StudentEdit />} />
           <Route path="/student/profile/:id" element={<StudentProfile />} />
+          <Route path="/student/edit" element={<StudentEdit self />} />
 
           {/* TimeSlots */}
           <Route path="/timeslots" element={<TimeSlotList />} />

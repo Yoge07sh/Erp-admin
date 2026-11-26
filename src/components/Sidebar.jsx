@@ -231,6 +231,16 @@ function Sidebar({ isOpen, onClose }) {
                   <i className="bi bi-person-circle"></i>
                   <span>My Attendance</span>
                 </ListGroup.Item>
+
+                <ListGroup.Item
+                  as={NavLink}
+                  to="/student/edit"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                  onClick={onClose}
+                >
+                  <i className="bi bi-person-circle"></i>
+                  <span>Edit Detail</span>
+                </ListGroup.Item>
               </>
             )}
           </ListGroup>

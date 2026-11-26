@@ -153,11 +153,11 @@ function StudentProfile() {
                   <Field label="Roll Number" value={student.rollNumber} />
                   <Field
                     label="Course"
-                    value={student.course?.name || student.course}
+                    value={student.course?.courseShortName}
                   />
                   <Field
                     label="Branch"
-                    value={student.branch?.name || student.branch}
+                    value={student.branch?.branchShortName}
                   />
                   <Field label="Section" value={student.section} />
                   <Field label="Admission Year" value={student.admissionYear} />

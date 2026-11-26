@@ -18,7 +18,7 @@ const apiUrl = import.meta.env.VITE_API_URL;
 function StudentEdit() {
   const [student, setStudent] = useState({});
   const [file, setFile] = useState(null);
-
+  const token = localStorage.getItem("token");
   const [show, setShow] = useState(false);
   const [sameAsLocal, setSameAsLocal] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
@@ -185,6 +185,9 @@ function StudentEdit() {
         const result = await axios({
           url: apiUrl + "/student/" + params.id,
           method: "get",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
 
         if (!isMounted) return;
