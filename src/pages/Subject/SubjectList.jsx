@@ -138,12 +138,11 @@ function SubjectList() {
       </InputGroup>
 
       {/* Add Subject Button */}
-      <button
-        className="d-flex justify-content-end mb-3"
-        onClick={goToAddSubjectPage}
-      >
-        Add Subject +
-      </button>
+      <div className="d-flex justify-content-end mb-3">
+        <Button variant="success" onClick={goToAddSubjectPage}>
+          Add Subject +
+        </Button>
+      </div>
 
       {/* Subject Table */}
       <div className="table-responsive">
