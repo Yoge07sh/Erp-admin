@@ -133,14 +133,30 @@ function StudentEdit() {
       const formData = new FormData();
 
       Object.keys(student).forEach((key) => {
-        /*
-         * Do not send undefined/null values.
-         */
-        if (student[key] !== undefined && student[key] !== null) {
-          formData.append(key, student[key]);
-        }
-      });
+        let value = student[key];
 
+        if (value === undefined || value === null) return;
+
+        // Convert populated references into MongoDB IDs
+        if (key === "course" || key === "branch") {
+          value =
+            typeof value === "object" ? value._id || value.id || "" : value;
+
+          if (!value) return;
+        }
+
+        // Do not overwrite an existing college email with an empty value
+        if (key === "collegeEmailId" && !String(value).trim()) {
+          return;
+        }
+
+        // Skip other object values
+        if (typeof value === "object" && !(value instanceof Date)) {
+          return;
+        }
+
+        formData.append(key, value);
+      });
       /*
        * Only append a new image if the user selected one.
        */
@@ -770,7 +786,7 @@ function StudentEdit() {
         {/* =========================
             SUCCESS MODAL
         ========================== */}
-        <Modal show={show} onHide={handleClose} centered>
+        <Modal show={show} onHide={handleClose}>
           <Modal.Header closeButton>
             <Modal.Title>Success </Modal.Title>
           </Modal.Header>

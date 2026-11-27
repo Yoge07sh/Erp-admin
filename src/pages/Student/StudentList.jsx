@@ -6,7 +6,7 @@ import axios from "axios";
 import { Modal, Button, Form, Container, Row, Col } from "react-bootstrap";
 
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
 
@@ -145,6 +145,9 @@ function StudentList() {
   const token = localStorage.getItem("token");
 
   const [showExportModal, setShowExportModal] = useState(false);
+  const [promoting, setPromoting] = useState(false);
+  const selectAllRef = useRef(null);
+  const [showPromotionSuccess, setShowPromotionSuccess] = useState(false);
 
   const [selectedFields, setSelectedFields] = useState([
     "rollNumber",
@@ -155,7 +158,36 @@ function StudentList() {
     "semester",
     "section",
   ]);
+  const getStudentFilters = () => {
+    const filters = {};
 
+    Object.entries(appliedFilters).forEach(([key, value]) => {
+      if (value !== "") {
+        filters[key] = value;
+      }
+    });
+
+    if (rollSearch.trim()) {
+      filters.rollNumber = rollSearch.trim();
+    }
+
+    return filters;
+  };
+  const [showPromotionModal, setShowPromotionModal] = useState(false);
+
+  const [fromDetails, setFromDetails] = useState({
+    session: "",
+    year: "",
+    semester: "",
+    status: "Pursuing",
+  });
+
+  const [toDetails, setToDetails] = useState({
+    session: "",
+    year: "",
+    semester: "",
+    status: "Pursuing",
+  });
   const handleExportFieldChange = (field) => {
     setSelectedFields((prev) =>
       prev.includes(field)
@@ -172,6 +204,61 @@ function StudentList() {
     setSelectedFields([]);
   };
 
+  const [selectionMode, setSelectionMode] = useState("individual");
+  const [selectedStudents, setSelectedStudents] = useState([]);
+  const [excludedStudents, setExcludedStudents] = useState([]);
+
+  const handleStudentSelect = (studentId) => {
+    if (selectionMode === "all") {
+      setExcludedStudents((prev) =>
+        prev.includes(studentId)
+          ? prev.filter((id) => id !== studentId)
+          : [...prev, studentId],
+      );
+    } else {
+      setSelectedStudents((prev) =>
+        prev.includes(studentId)
+          ? prev.filter((id) => id !== studentId)
+          : [...prev, studentId],
+      );
+    }
+  };
+
+  const handleSelectAllStudents = () => {
+    if (selectionMode === "all") {
+      if (excludedStudents.length > 0) {
+        // Some students were excluded: select everyone again
+        setExcludedStudents([]);
+      } else {
+        // Everyone was selected: clear the selection
+        setSelectionMode("individual");
+        setSelectedStudents([]);
+        setExcludedStudents([]);
+      }
+    } else {
+      // Select all matching students across all pages
+      setSelectionMode("all");
+      setSelectedStudents([]);
+      setExcludedStudents([]);
+    }
+  };
+
+  const isStudentSelected = (studentId) => {
+    if (selectionMode === "all") {
+      return !excludedStudents.includes(studentId);
+    }
+
+    return selectedStudents.includes(studentId);
+  };
+
+  const isAllStudentsSelected =
+    selectionMode === "all" && excludedStudents.length === 0;
+
+  const resetStudentSelection = () => {
+    setSelectionMode("individual");
+    setSelectedStudents([]);
+    setExcludedStudents([]);
+  };
   // Fetch courses for the filter dropdown
   useEffect(() => {
     const getCourses = async () => {
@@ -309,18 +396,20 @@ function StudentList() {
   // Apply filters (form submit)
   const handleApplyFilters = (e) => {
     e.preventDefault();
+
+    resetStudentSelection();
     setAppliedFilters(formFilters);
     setCurrentPage(1);
   };
-
   // Reset filters
   const handleResetFilters = () => {
+    resetStudentSelection();
+
     setFormFilters(emptyFilters);
     setAppliedFilters(emptyFilters);
     setBranches([]);
     setCurrentPage(1);
   };
-
   // Export ALL students matching the applied filters (no page/limit sent)
   const handleExportCsv = () => {
     setShowExportModal(true);
@@ -343,6 +432,10 @@ function StudentList() {
           params[key] = value;
         }
       });
+
+      if (rollSearch.trim()) {
+        params.rollNumber = rollSearch.trim();
+      }
 
       // Send selected columns
       params.fields = selectedFields.join(",");
@@ -431,6 +524,135 @@ function StudentList() {
     }
   };
 
+  const handleOpenPromotion = () => {
+    const hasSelection =
+      selectionMode === "all"
+        ? totalRecords - excludedStudents.length > 0
+        : selectedStudents.length > 0;
+
+    if (!hasSelection) {
+      alert("Please select at least one student.");
+      return;
+    }
+
+    setFromDetails({
+      session: appliedFilters.currentSession || "",
+      year: appliedFilters.year || "",
+      semester: appliedFilters.semester || "",
+      status: "Pursuing",
+    });
+
+    setToDetails({
+      session: "",
+      year: "",
+      semester: "",
+      status: "Pursuing",
+    });
+
+    setShowPromotionModal(true);
+  };
+
+  const handleFromChange = (e) => {
+    const { name, value } = e.target;
+
+    setFromDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleToChange = (e) => {
+    const { name, value } = e.target;
+
+    setToDetails((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handlePromoteStudents = async () => {
+    // 1. Validate FROM and TO details
+    if (
+      !fromDetails.session ||
+      !fromDetails.year ||
+      !fromDetails.semester ||
+      !fromDetails.status ||
+      !toDetails.session ||
+      !toDetails.year ||
+      !toDetails.semester ||
+      !toDetails.status
+    ) {
+      alert("Please complete all FROM and TO details.");
+      return;
+    }
+
+    // 2. Prevent promotion to the same academic position
+    const samePosition =
+      fromDetails.session === toDetails.session &&
+      Number(fromDetails.year) === Number(toDetails.year) &&
+      Number(fromDetails.semester) === Number(toDetails.semester);
+
+    if (samePosition) {
+      alert("FROM and TO academic positions cannot be the same.");
+      return;
+    }
+
+    // 3. Validate student selection
+    if (selectionMode === "individual" && selectedStudents.length === 0) {
+      alert("Please select at least one student.");
+      return;
+    }
+
+    if (
+      selectionMode === "all" &&
+      totalRecords - excludedStudents.length <= 0
+    ) {
+      alert("Please select at least one student.");
+      return;
+    }
+
+    // 4. Prepare request
+    const payload = {
+      selectionMode,
+      selectedStudents: selectionMode === "individual" ? selectedStudents : [],
+      filters: selectionMode === "all" ? getStudentFilters() : {},
+      excludedStudents: selectionMode === "all" ? excludedStudents : [],
+      fromDetails,
+      toDetails,
+      requestId: crypto.randomUUID(),
+    };
+
+    try {
+      setPromoting(true);
+
+      const response = await axios.post(`${apiUrl}/students/promote`, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setShowPromotionModal(false);
+      resetStudentSelection();
+      setCurrentPage(1);
+      setIsDelete((prev) => !prev);
+
+      setShowPromotionSuccess(true);
+    } catch (error) {
+      console.error("Promotion error:", error);
+
+      alert(error.response?.data?.message || "Failed to promote students.");
+    } finally {
+      setPromoting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate =
+        selectionMode === "all" && excludedStudents.length > 0;
+    }
+  }, [selectionMode, excludedStudents]);
+
   return (
     <Container>
       {/* Heading */}
@@ -445,18 +667,18 @@ function StudentList() {
             <div className="d-flex align-items-center gap-2">
               <Form.Control
                 type="text"
-                placeholder="Search by Roll Number..."
+                placeholder="Search by Roll Number"
                 value={rollSearch}
                 onChange={(e) => {
                   setRollSearch(e.target.value);
-                  setCurrentPage(1);
+                  resetStudentSelection();
                 }}
               />
-
               <Button
                 variant="outline-danger"
                 type="button"
                 onClick={() => {
+                  resetStudentSelection();
                   setRollSearch("");
                   setCurrentPage(1);
                 }}
@@ -636,19 +858,45 @@ function StudentList() {
 
       {/* Add Student Button */}
       {/* Action Buttons */}
-      <div className="d-flex justify-content-end gap-2 mb-3">
-        <Button
-          variant="outline-primary"
-          onClick={handleExportCsv}
-          disabled={exporting || totalRecords === 0}
-        >
-          <i className="bi bi-download me-1"></i>
-          {exporting ? "Exporting..." : "Export to CSV"}
-        </Button>
+      {/* Action Buttons */}
+      <div className="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
+        {/* Left Side - Promote */}
+        <div className="d-flex align-items-center gap-2">
+          <Button
+            variant="primary"
+            onClick={handleOpenPromotion}
+            disabled={
+              selectionMode === "individual"
+                ? selectedStudents.length === 0
+                : false
+            }
+          >
+            <i className="bi bi-arrow-up-circle me-1"></i>
+            Promote
+          </Button>
 
-        <Button variant="success" onClick={goToAddStudentPage}>
-          Add Student +
-        </Button>
+          <span className="text-muted small">
+            {selectionMode === "all"
+              ? `All matching students selected (${totalRecords - excludedStudents.length})`
+              : `${selectedStudents.length} students selected`}
+          </span>
+        </div>
+
+        {/* Right Side */}
+        <div className="d-flex gap-2">
+          <Button
+            variant="outline-primary"
+            onClick={handleExportCsv}
+            disabled={exporting || totalRecords === 0}
+          >
+            <i className="bi bi-download me-1"></i>
+            {exporting ? "Exporting..." : "Export to CSV"}
+          </Button>
+
+          <Button variant="success" onClick={goToAddStudentPage}>
+            Add Student +
+          </Button>
+        </div>
       </div>
       {/* Total Students */}
       <div className="text-muted mb-2">Total Students: {totalRecords}</div>
@@ -658,30 +906,47 @@ function StudentList() {
         <table className="table text-center table-hover align-middle">
           <thead className="table-light">
             <tr>
+              <th>
+                <Form.Check
+                  type="checkbox"
+                  ref={selectAllRef}
+                  checked={isAllStudentsSelected}
+                  onChange={handleSelectAllStudents}
+                  title="Select all matching students"
+                />
+              </th>
               <th>Image</th>
               <th>Name</th>
               <th>Roll No</th>
               <th>Year</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="5" className="text-center py-4">
+                <td colSpan="6" className="text-center py-4">
                   Loading students...
                 </td>
               </tr>
             ) : students.length === 0 ? (
               <tr>
-                <td colSpan="5" className="text-center py-4">
+                <td colSpan="6" className="text-center py-4">
                   No students found.
                 </td>
               </tr>
             ) : (
               students.map((student) => (
                 <tr key={student._id}>
+                  <td>
+                    <Form.Check
+                      type="checkbox"
+                      checked={isStudentSelected(student._id)}
+                      onChange={() => handleStudentSelect(student._id)}
+                    />
+                  </td>
+
                   <td>
                     <img
                       src={student.image || "/profile.png"}
@@ -743,6 +1008,190 @@ function StudentList() {
           onPageChange={setCurrentPage}
         />
       )}
+
+      {/* Student Promotion Modal */}
+      <Modal
+        show={showPromotionModal}
+        onHide={() => setShowPromotionModal(false)}
+        size="lg"
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            <i className="bi bi-arrow-up-circle me-2"></i>
+            Student Promotion
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <Row className="g-3">
+            {/* FROM SECTION */}
+            <Col md={6}>
+              <div className="border rounded p-3 h-100">
+                <h5 className="text-primary text-center fw-bold mb-3">FROM</h5>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Session</Form.Label>
+                  <Form.Select
+                    name="session"
+                    value={fromDetails.session}
+                    onChange={handleFromChange}
+                  >
+                    <option value="">Select Session</option>
+                    {SESSIONS.map((session) => (
+                      <option key={session} value={session}>
+                        {session}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Year</Form.Label>
+                  <Form.Select
+                    name="year"
+                    value={fromDetails.year}
+                    onChange={handleFromChange}
+                  >
+                    <option value="">Select Year</option>
+                    {YEARS.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Semester</Form.Label>
+                  <Form.Select
+                    name="semester"
+                    value={fromDetails.semester}
+                    onChange={handleFromChange}
+                  >
+                    <option value="">Select Semester</option>
+                    {SEMESTERS.map((semester) => (
+                      <option key={semester} value={semester}>
+                        {semester}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group>
+                  <Form.Label>Status</Form.Label>
+                  <Form.Select
+                    name="status"
+                    value={fromDetails.status}
+                    onChange={handleFromChange}
+                  >
+                    <option value="Pursuing">Pursuing</option>
+                    <option value="Passed">Passed</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Left">Left</option>
+                  </Form.Select>
+                </Form.Group>
+              </div>
+            </Col>
+
+            {/* TO SECTION */}
+            <Col md={6}>
+              <div className="border rounded p-3 h-100">
+                <h5 className="text-success text-center fw-bold mb-3">TO</h5>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Session</Form.Label>
+                  <Form.Select
+                    name="session"
+                    value={toDetails.session}
+                    onChange={handleToChange}
+                  >
+                    <option value="">Select Session</option>
+                    {SESSIONS.map((session) => (
+                      <option key={session} value={session}>
+                        {session}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Year</Form.Label>
+                  <Form.Select
+                    name="year"
+                    value={toDetails.year}
+                    onChange={handleToChange}
+                  >
+                    <option value="">Select Year</option>
+                    {YEARS.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group className="mb-3">
+                  <Form.Label>Semester</Form.Label>
+                  <Form.Select
+                    name="semester"
+                    value={toDetails.semester}
+                    onChange={handleToChange}
+                  >
+                    <option value="">Select Semester</option>
+                    {SEMESTERS.map((semester) => (
+                      <option key={semester} value={semester}>
+                        {semester}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+
+                <Form.Group>
+                  <Form.Label>Status</Form.Label>
+                  <Form.Select
+                    name="status"
+                    value={toDetails.status}
+                    onChange={handleToChange}
+                  >
+                    <option value="Pursuing">Pursuing</option>
+                    <option value="Passed">Passed</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Left">Left</option>
+                  </Form.Select>
+                </Form.Group>
+              </div>
+            </Col>
+          </Row>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={() => setShowPromotionModal(false)}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="primary"
+            onClick={handlePromoteStudents}
+            disabled={promoting}
+          >
+            {promoting ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2"></span>
+                Promoting...
+              </>
+            ) : (
+              <>
+                Continue
+                <i className="bi bi-arrow-right ms-2"></i>
+              </>
+            )}
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <Modal
         show={showExportModal}
@@ -848,6 +1297,26 @@ function StudentList() {
         <Modal.Footer>
           <Button variant="danger" onClick={handleClose}>
             Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        show={showPromotionSuccess}
+        onHide={() => setShowPromotionSuccess(false)}
+      >
+        <Modal.Header>
+          <Modal.Title>Success</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>Students promoted successfully 👍</Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            variant="danger"
+            onClick={() => setShowPromotionSuccess(false)}
+          >
+            OK
           </Button>
         </Modal.Footer>
       </Modal>
