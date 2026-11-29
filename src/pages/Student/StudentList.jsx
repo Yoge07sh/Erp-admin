@@ -987,8 +987,7 @@ function StudentList() {
                       style={{ objectFit: "cover" }}
                     />
                   </td>
-                  <td>{student.collegeId.toUpperCase() || "-"}</td>
-
+                  <td>{student.collegeId?.toUpperCase() || "-"}</td>
                   <td>
                     {student.firstName} {student.lastName}
                   </td>
