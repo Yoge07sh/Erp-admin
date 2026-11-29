@@ -662,47 +662,52 @@ function StudentList() {
         LIST OF STUDENTS
       </h3>
       {/* Search by Roll Number */}
-      {/* Search by Roll Number */}
       <Form className="mb-3" onSubmit={(e) => e.preventDefault()}>
-        <Row>
-          <Col md={6} lg={12}>
-            <div className="d-flex align-items-center gap-2">
+        <Row className="align-items-end">
+          {/* College Dropdown - Left */}
+          <Col md="auto">
+            <Form.Label className="fw-bold">Select College</Form.Label>
+            <Form.Select
+              name="collegeId"
+              style={{ width: "200px" }}
+              value={formFilters.collegeId}
+              onChange={handleFilterChange}
+            >
+              <option value="">All Colleges</option>
+              <option value="rdec-231">RDEC (231)</option>
+              <option value="rdecrc-783">RDECRC (783)</option>
+              <option value="rdc-1311">RDC (1311)</option>
+            </Form.Select>
+          </Col>
+
+          {/* Roll Number Search - Right Corner */}
+          <Col className="d-flex justify-content-end align-items-end gap-2">
+            <div>
+              <Form.Label className="fw-bold">Search Roll Number</Form.Label>
               <Form.Control
                 type="text"
                 style={{ width: "200px" }}
-                placeholder="Search by Roll Number"
+                placeholder="Enter Roll Number"
                 value={rollSearch}
                 onChange={(e) => {
                   setRollSearch(e.target.value);
                   resetStudentSelection();
-                }}
-              />
-
-              <Button
-                variant="outline-danger"
-                type="button"
-                onClick={() => {
-                  resetStudentSelection();
-                  setRollSearch("");
                   setCurrentPage(1);
                 }}
-              >
-                Clear
-              </Button>
-
-              <Form.Select
-                name="collegeId"
-                className="ms-auto"
-                style={{ width: "200px" }}
-                value={formFilters.collegeId}
-                onChange={handleFilterChange}
-              >
-                <option value="">All Colleges</option>
-                <option value="rdec-231">RDEC (231)</option>
-                <option value="rdecrc-783">RDECRC (783)</option>
-                <option value="rdc-1311">RDC (1311)</option>
-              </Form.Select>
+              />
             </div>
+
+            <Button
+              variant="outline-danger"
+              type="button"
+              onClick={() => {
+                resetStudentSelection();
+                setRollSearch("");
+                setCurrentPage(1);
+              }}
+            >
+              Clear
+            </Button>
           </Col>
         </Row>
       </Form>
@@ -908,13 +913,13 @@ function StudentList() {
       </div>
       <div className="d-felx d-flex justify-content-between align-items-center">
         {/* Selected Student  */}
-        <span className="text-muted small">
+        <span className="text-muted small fw-bold">
           {selectionMode === "all"
             ? `All matching students selected (${totalRecords - excludedStudents.length})`
             : `${selectedStudents.length} students selected`}
         </span>
         {/* Total Students */}
-        <div className="text-muted mb-2">Total Students: {totalRecords}</div>
+        <div className="text-muted mb-2 fw-bold">Total Students: {totalRecords}</div>
       </div>
 
       {/* Student Table */}
