@@ -168,7 +168,11 @@ function StudentEdit() {
         url: apiUrl + "/edit/student/" + id,
         method: "put",
         data: formData,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
+
 
       if (result.data.success) {
         setShow(true);
@@ -284,6 +288,23 @@ function StudentEdit() {
           <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
+                <Form.Label>College ID :-</Form.Label>
+
+                <Form.Select
+                  name="collegeId"
+                  value={student.collegeId || ""}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select College</option>
+                  <option value="rdec-231">RDEC - rdec-231</option>
+                  <option value="rdecrc-783">RDECRC - rdecrc-783</option>
+                  <option value="rdc-1311">RDC - rdc-1311</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
+            <Col md={4}>
+              <Form.Group className="mb-3">
                 <Form.Label>Enrollment Number :-</Form.Label>
                 <Form.Control
                   type="text"
@@ -307,7 +328,12 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
+          </Row>
 
+          {/* =========================
+              NAME / DOB
+          ========================== */}
+          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Roll Number :-</Form.Label>
@@ -320,12 +346,6 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
-          </Row>
-
-          {/* =========================
-              NAME / DOB
-          ========================== */}
-          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>First Name :-</Form.Label>
@@ -351,7 +371,12 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
+          </Row>
 
+          {/* =========================
+              PERSONAL INFORMATION
+          ========================== */}
+          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Date of Birth :-</Form.Label>
@@ -363,12 +388,6 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
-          </Row>
-
-          {/* =========================
-              PERSONAL INFORMATION
-          ========================== */}
-          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Gender :-</Form.Label>
@@ -399,7 +418,12 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
+          </Row>
 
+          {/* =========================
+              EMAIL / CONTACT
+          ========================== */}
+          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Mother's Name :-</Form.Label>
@@ -412,12 +436,6 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
-          </Row>
-
-          {/* =========================
-              EMAIL / CONTACT
-          ========================== */}
-          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Personal Email :-</Form.Label>
@@ -443,10 +461,15 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
+          </Row>
 
+          {/* =========================
+              ADMISSION INFORMATION
+          ========================== */}
+          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
-                <Form.Label>Mobile Number :-</Form.Label>
+                <Form.Label>Mobile Number:-</Form.Label>
                 <Form.Control
                   type="text"
                   value={student.mobileNumber || ""}
@@ -456,12 +479,7 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
-          </Row>
 
-          {/* =========================
-              ADMISSION INFORMATION
-          ========================== */}
-          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Emergency Number :-</Form.Label>
@@ -486,7 +504,12 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
+          </Row>
 
+          {/* =========================
+              ACADEMIC INFORMATION
+          ========================== */}
+          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Current Session :-</Form.Label>
@@ -499,12 +522,7 @@ function StudentEdit() {
                 />
               </Form.Group>
             </Col>
-          </Row>
 
-          {/* =========================
-              ACADEMIC INFORMATION
-          ========================== */}
-          <Row>
             <Col md={4}>
               <Form.Group className="mb-3">
                 <Form.Label>Year :-</Form.Label>

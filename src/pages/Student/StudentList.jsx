@@ -51,6 +51,7 @@ const toArray = (body) => {
 };
 
 const emptyFilters = {
+  collegeId: "",
   courseId: "",
   branchId: "",
   year: "",
@@ -80,6 +81,7 @@ const exportFields = {
   },
 
   "Academic Details": {
+    collegeId: "College ID",
     enrollmentNumber: "Enrollment Number",
     fileNumber: "File Number",
     rollNumber: "Roll Number",
@@ -663,10 +665,11 @@ function StudentList() {
       {/* Search by Roll Number */}
       <Form className="mb-3" onSubmit={(e) => e.preventDefault()}>
         <Row>
-          <Col md={6} lg={4}>
+          <Col md={6} lg={12}>
             <div className="d-flex align-items-center gap-2">
               <Form.Control
                 type="text"
+                style={{ width: "200px" }}
                 placeholder="Search by Roll Number"
                 value={rollSearch}
                 onChange={(e) => {
@@ -674,6 +677,7 @@ function StudentList() {
                   resetStudentSelection();
                 }}
               />
+
               <Button
                 variant="outline-danger"
                 type="button"
@@ -683,9 +687,21 @@ function StudentList() {
                   setCurrentPage(1);
                 }}
               >
-                <i className=""></i>
                 Clear
               </Button>
+
+              <Form.Select
+                name="collegeId"
+                className="ms-auto"
+                style={{ width: "200px" }}
+                value={formFilters.collegeId}
+                onChange={handleFilterChange}
+              >
+                <option value="">All Colleges</option>
+                <option value="rdec-231">RDEC (231)</option>
+                <option value="rdecrc-783">RDECRC (783)</option>
+                <option value="rdc-1311">RDC (1311)</option>
+              </Form.Select>
             </div>
           </Col>
         </Row>
@@ -861,7 +877,18 @@ function StudentList() {
       {/* Action Buttons */}
       <div className="d-flex justify-content-between align-items-center gap-2 mb-3 flex-wrap">
         {/* Left Side - Promote */}
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2"></div>
+
+        {/* Right Side */}
+        <div className="d-flex gap-2">
+          <Button
+            variant="outline-primary"
+            onClick={handleExportCsv}
+            disabled={exporting || totalRecords === 0}
+          >
+            <i className="bi bi-download me-1"></i>
+            {exporting ? "Exporting..." : "Export to CSV"}
+          </Button>
           <Button
             variant="primary"
             onClick={handleOpenPromotion}
@@ -874,32 +901,21 @@ function StudentList() {
             <i className="bi bi-arrow-up-circle me-1"></i>
             Promote
           </Button>
-
-          <span className="text-muted small">
-            {selectionMode === "all"
-              ? `All matching students selected (${totalRecords - excludedStudents.length})`
-              : `${selectedStudents.length} students selected`}
-          </span>
-        </div>
-
-        {/* Right Side */}
-        <div className="d-flex gap-2">
-          <Button
-            variant="outline-primary"
-            onClick={handleExportCsv}
-            disabled={exporting || totalRecords === 0}
-          >
-            <i className="bi bi-download me-1"></i>
-            {exporting ? "Exporting..." : "Export to CSV"}
-          </Button>
-
           <Button variant="success" onClick={goToAddStudentPage}>
             Add Student +
           </Button>
         </div>
       </div>
-      {/* Total Students */}
-      <div className="text-muted mb-2">Total Students: {totalRecords}</div>
+      <div className="d-felx d-flex justify-content-between align-items-center">
+        {/* Selected Student  */}
+        <span className="text-muted small">
+          {selectionMode === "all"
+            ? `All matching students selected (${totalRecords - excludedStudents.length})`
+            : `${selectedStudents.length} students selected`}
+        </span>
+        {/* Total Students */}
+        <div className="text-muted mb-2">Total Students: {totalRecords}</div>
+      </div>
 
       {/* Student Table */}
       <div className="table-responsive">
@@ -907,15 +923,22 @@ function StudentList() {
           <thead className="table-light">
             <tr>
               <th>
-                <Form.Check
-                  type="checkbox"
-                  ref={selectAllRef}
-                  checked={isAllStudentsSelected}
-                  onChange={handleSelectAllStudents}
-                  title="Select all matching students"
-                />
+                <Form.Check>
+                  <Form.Check.Input
+                    type="checkbox"
+                    ref={selectAllRef}
+                    checked={isAllStudentsSelected}
+                    onChange={handleSelectAllStudents}
+                    title="Select all matching students"
+                    style={{
+                      border: "1px solid #433838",
+                      cursor: "pointer",
+                    }}
+                  />
+                </Form.Check>
               </th>
               <th>Image</th>
+              <th>CollegeId</th>
               <th>Name</th>
               <th>Roll No</th>
               <th>Year</th>
@@ -926,7 +949,7 @@ function StudentList() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="6" className="text-center py-4">
+                <td colSpan="7" className="text-center py-4">
                   Loading students...
                 </td>
               </tr>
@@ -940,11 +963,18 @@ function StudentList() {
               students.map((student) => (
                 <tr key={student._id}>
                   <td>
-                    <Form.Check
-                      type="checkbox"
-                      checked={isStudentSelected(student._id)}
-                      onChange={() => handleStudentSelect(student._id)}
-                    />
+                    <Form.Check>
+                      <Form.Check.Input
+                        type="checkbox"
+                        checked={isStudentSelected(student._id)}
+                        onChange={() => handleStudentSelect(student._id)}
+                        style={{
+                          accentColor: "#000000",
+                          border: "1px solid #212529",
+                          cursor: "pointer",
+                        }}
+                      />
+                    </Form.Check>
                   </td>
 
                   <td>
@@ -957,6 +987,7 @@ function StudentList() {
                       style={{ objectFit: "cover" }}
                     />
                   </td>
+                  <td>{student.collegeId.toUpperCase() || "-"}</td>
 
                   <td>
                     {student.firstName} {student.lastName}

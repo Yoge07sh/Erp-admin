@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
 import AdminLayout from "./components/AdminLayout";
+import StudentAcademicHistory from "./pages/Student/StudentAcademicHistory";
 
 // Lazy-loaded pages
 
@@ -190,8 +191,10 @@ function AppContent() {
           <Route path="/add/student" element={<AddStudent />} />
           <Route path="/edit/student/:id" element={<StudentEdit />} />
           <Route path="/student/profile/:id" element={<StudentProfile />} />
-          <Route path="/student/edit" element={<StudentEdit self />} />
-
+          <Route
+            path="/student/academic/history"
+            element={<StudentAcademicHistory />}
+          ></Route>
           {/* TimeSlots */}
           <Route path="/timeslots" element={<TimeSlotList />} />
           <Route path="/add/timeslots" element={<AddTimeSlot />} />

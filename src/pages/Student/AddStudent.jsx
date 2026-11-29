@@ -45,6 +45,7 @@ function AddStudent() {
 
     const formData = new FormData();
     formData.append("bulkFile", bulkFile);
+    formData.append("collegeId", collegeId);
     formData.append("course", course);
     formData.append("branch", branch);
     formData.append("section", section);
@@ -87,7 +88,7 @@ function AddStudent() {
       setPermanentPincode("");
     }
   };
-
+const [collegeId, setCollegeId] = useState("");
   let [enrollmentNumber, setEnrollmentNumber] = useState("");
   let [fileNumber, setFileNumber] = useState("");
   let [rollNumber, setRollNumber] = useState("");
@@ -180,6 +181,7 @@ function AddStudent() {
     setShowSpinner(true);
 
     let formData = new FormData();
+    formData.append("collegeId", collegeId);
     formData.append("enrollmentNumber", enrollmentNumber);
     formData.append("fileNumber", fileNumber);
     formData.append("rollNumber", rollNumber);
@@ -236,6 +238,7 @@ function AddStudent() {
           setShow(true);
 
           //reset
+          setCollegeId("");
           setEnrollmentNumber("");
           setFileNumber("");
           setRollNumber("");
@@ -299,6 +302,23 @@ function AddStudent() {
       </div>
 
       <Form onSubmit={doAddStudent}>
+        <Row>
+          <Col md={4}>
+            <Form.Group className="mb-3">
+              <Form.Label>Select College :-</Form.Label>
+              <Form.Select
+                value={collegeId}
+                onChange={(e) => setCollegeId(e.target.value)}
+                required
+              >
+                <option value="">Select College</option>
+                <option value="rdec-231">RDEC - 231</option>
+                <option value="rdecrc-783">RDECRC - 783</option>
+                <option value="rdc-1311">RDC - 1311</option>
+              </Form.Select>
+            </Form.Group>
+          </Col>
+        </Row>
         <Row>
           <Col md={4}>
             <Form.Group className="mb-3">
@@ -773,6 +793,21 @@ function AddStudent() {
           {" "}
           {/* <-- Form starts here */}
           <Modal.Body>
+            <Col md={4}>
+              <Form.Group className="mb-3">
+                <Form.Label>Select College :-</Form.Label>
+                <Form.Select
+                  value={collegeId}
+                  onChange={(e) => setCollegeId(e.target.value)}
+                  required
+                >
+                  <option value="">Select College</option>
+                  <option value="rdec-231">RDEC - 231</option>
+                  <option value="rdecrc-783">RDECRC - 783</option>
+                  <option value="rdc-1311">RDC - 1311</option>
+                </Form.Select>
+              </Form.Group>
+            </Col>
             <Row>
               <Col md={4}>
                 <Form.Group className="mb-3">

@@ -55,6 +55,7 @@ function Sidebar({ isOpen, onClose }) {
   const isFaculty = userRole === "faculty";
   const isStudent = userRole === "student";
   const isPlacementCoordinator = userRole === "placementCoordinator";
+  const isRegistrar = userRole === "registrar";
   return (
     <>
       <div
@@ -219,6 +220,20 @@ function Sidebar({ isOpen, onClose }) {
               </>
             )}
 
+            {isRegistrar && (
+              <>
+                <ListGroup.Item
+                  as={NavLink}
+                  to="/students"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                  onClick={onClose}
+                >
+                  <i className="bi bi-person-circle"></i>
+                  <span>Manage Students</span>
+                </ListGroup.Item>
+              </>
+            )}
+
             {/* ================= STUDENT ================= */}
             {isStudent && (
               <>
@@ -239,7 +254,17 @@ function Sidebar({ isOpen, onClose }) {
                   onClick={onClose}
                 >
                   <i className="bi bi-person-circle"></i>
-                  <span>Edit Detail</span>
+                  <span>Edit Details</span>
+                </ListGroup.Item>
+
+                <ListGroup.Item
+                  as={NavLink}
+                  to="/student/academic/history"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                  onClick={onClose}
+                >
+                  <i className="bi bi-person-circle"></i>
+                  <span>My Academic History</span>
                 </ListGroup.Item>
               </>
             )}
