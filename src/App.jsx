@@ -61,6 +61,9 @@ const AddStudent = lazy(() => import("./pages/Student/AddStudent"));
 const StudentList = lazy(() => import("./pages/Student/StudentList"));
 const StudentEdit = lazy(() => import("./pages/Student/StudentEdit"));
 const StudentProfile = lazy(() => import("./pages/Student/StudentProfile"));
+const MyProfile = lazy(() => import("./pages/Student/MyProfile"));
+const EditMyProfile = lazy(() => import("./pages/Student/EditMyProfile"));
+const StudentFeeDues = lazy(() => import("./pages/Student/StudentFeeDues"));
 
 // TimeSlots
 const TimeSlotList = lazy(() => import("./pages/TimeSlots/TimeSlotsList"));
@@ -108,6 +111,12 @@ const PlacementCoordinatorList = lazy(
 
 const CompanyListForPlacement = lazy(
   () => import("./pages/placements/CompanyListForPlacement"),
+);
+
+//accountant
+
+const AcccountantFeeUpload = lazy(
+  () => import("./pages/Accountant/AccountantFeeUpload"),
 );
 
 // Loading component
@@ -191,10 +200,13 @@ function AppContent() {
           <Route path="/add/student" element={<AddStudent />} />
           <Route path="/edit/student/:id" element={<StudentEdit />} />
           <Route path="/student/profile/:id" element={<StudentProfile />} />
+          <Route path="/my-profile" element={<MyProfile />}></Route>
           <Route
             path="/student/academic/history"
             element={<StudentAcademicHistory />}
           ></Route>
+          <Route path="/edit-profile" element={<EditMyProfile />} />
+          <Route path="/my-dues" element={<StudentFeeDues />}></Route>
           {/* TimeSlots */}
           <Route path="/timeslots" element={<TimeSlotList />} />
           <Route path="/add/timeslots" element={<AddTimeSlot />} />
@@ -243,6 +255,8 @@ function AppContent() {
             path="/company-list"
             element={<CompanyListForPlacement />}
           ></Route>
+          {/*acccountant*/}
+          <Route path="/upload/dues" element={<AcccountantFeeUpload />}></Route>
         </Routes>
       </Suspense>
     </AdminLayout>

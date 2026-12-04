@@ -56,6 +56,7 @@ function Sidebar({ isOpen, onClose }) {
   const isStudent = userRole === "student";
   const isPlacementCoordinator = userRole === "placementCoordinator";
   const isRegistrar = userRole === "registrar";
+  const isAccountant = userRole === "accountant";
   return (
     <>
       <div
@@ -249,12 +250,12 @@ function Sidebar({ isOpen, onClose }) {
 
                 <ListGroup.Item
                   as={NavLink}
-                  to="/student/edit"
+                  to="/my-profile"
                   className="sidebar-menu-item d-flex align-items-center gap-2"
                   onClick={onClose}
                 >
                   <i className="bi bi-person-circle"></i>
-                  <span>Edit Details</span>
+                  <span>View & Edit Details</span>
                 </ListGroup.Item>
 
                 <ListGroup.Item
@@ -266,7 +267,28 @@ function Sidebar({ isOpen, onClose }) {
                   <i className="bi bi-person-circle"></i>
                   <span>My Academic History</span>
                 </ListGroup.Item>
+                <ListGroup.Item
+                  as={NavLink}
+                  to="/my-dues"
+                  className="sidebar-menu-item d-flex align-items-center gap-2"
+                  onClick={onClose}
+                >
+                  <i className="bi bi-person-circle"></i>
+                  <span>My Dues</span>
+                </ListGroup.Item>
               </>
+            )}
+            {/*Accounts*/}
+            {isAccountant && (
+              <ListGroup.Item
+                as={NavLink}
+                to="/upload/dues"
+                className="sidebar-menu-item d-flex align-items-center gap-2"
+                onClick={onClose}
+              >
+                <i className="bi bi-person-circle"></i>
+                <span>Upload Dues</span>
+              </ListGroup.Item>
             )}
           </ListGroup>
         </div>
